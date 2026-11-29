@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Dice Exchange · Trading desk</title>
+<style>
+:root {--paper:#f6f3eb;--white:#fffefa;--ink:#193b32;--green:#146548;--muted:#50665c;--edge:#ced4c7;--sans:"Inter","Segoe UI",Arial,sans-serif;--serif:"Georgia","Times New Roman",serif;--mono:"Consolas",monospace}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 var(--sans)}
+button,summary {font:inherit;cursor:pointer}
+button {color:inherit}
+button:focus-visible,summary:focus-visible,[tabindex="-1"]:focus-visible {outline:3px solid #bd6511;outline-offset:4px}
+[hidden] {display:none !important}
+.mast {background:var(--ink);color:var(--white)}
+.mast-inner,main {max-width:1024px;margin:auto;padding-inline:clamp(18px,4vw,48px)}
+.mast-inner {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+.brand {display:flex;align-items:center;gap:12px;font:700 1.45rem var(--serif);letter-spacing:-.035em}
+.mark {width:26px;height:26px;position:relative;display:block;background:#d4eb7b;border-radius:6px;transform:rotate(-8deg)}
+.mark::before,.mark::after {position:absolute;content:"";width:5px;height:5px;background:var(--ink);border-radius:50%}
+.mark::before {left:6px;top:6px}.mark::after {right:6px;bottom:6px}
+.seed {color:#e2ecd9;font:0.82rem var(--mono)}
+main {padding-block:clamp(22px,4vw,42px) 50px}
+h1,h2,p {margin:0}
+.scoreboard {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+h1 {font:normal clamp(2.45rem,5.6vw,4.5rem)/1.06 var(--serif);letter-spacing:-.058em}
+.progress {display:flex;gap:5px;margin:12px 0 2px;max-width:216px}
+.progress i {flex:1;background:#d1d5c8;height:5px;border-radius:2px}
+.progress i.done {background:var(--green)}.progress i.current {background:#8a9f56}
+.totals {display:flex;gap:clamp(14px,3vw,32px)}
+.totals>div+div {border-left:1px solid var(--edge);padding-left:clamp(14px,3vw,32px)}
+.small {display:block;color:var(--muted);font-size:.83rem}
+.num {font:1.6rem var(--mono);font-variant-numeric:tabular-nums}
+.intro {margin:18px 0 22px;max-width:66ch;color:var(--muted)}
+.desk {display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.board,.card {border-radius:17px;padding:clamp(19px,3vw,29px)}
+.board {background:#204c3e;color:var(--white);display:flex;flex-direction:column}
+.card {border:1px solid var(--edge);background:var(--white)}
+h2 {font:normal 1.7rem/1.15 var(--serif);letter-spacing:-.035em}
+.board h2 {color:#f7f9e6}
+.dice {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:32px 0 24px}
+.die-cell {display:grid;justify-items:center;gap:12px;text-align:center}
+.die-label {font-size:.78rem;color:#d4e2d2}
+.face {width:clamp(48px,7.3vw,70px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;border-radius:12px;place-items:center;background:#f6f3e4;box-shadow:0 4px 0 #102e25}
+.face.public {background:#d4eb7b}
+.face.hidden {border:1.5px dashed #94b09c;background:transparent;color:#d4e2d2;box-shadow:none;grid-template:1fr / 1fr;font:1.9rem var(--serif)}
+.pip {width:77%;height:77%;max-width:11px;max-height:11px;border-radius:50%;background:var(--ink)}
+.board-line {margin-top:auto;padding-top:15px;border-top:1px solid #577a69;display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:.89rem}
+.board-line strong {font:1.3rem var(--mono);white-space:nowrap}
+.hint {margin:7px 0 15px;font-size:.9rem;color:var(--muted);line-height:1.42}
+.quotes {display:grid;gap:7px}
+.quote {width:100%;border:1px solid var(--edge);background:var(--paper);border-radius:8px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.quote:hover {background:#e6ecd5;border-color:var(--green)}
+.quote .width {font:700 1.05rem var(--mono)}
+.quote .prices {font-size:.9rem;font-variant-numeric:tabular-nums}
+.review,.summary {margin-top:16px}
+.outcome {margin:6px 0 12px;font:normal 2.35rem/1.1 var(--serif)}
+.explain {font-size:.94rem;color:var(--muted)}
+.primary,.secondary {border-radius:7px;padding:10px 17px;font-weight:650}
+.primary {background:var(--green);border:1px solid var(--green);color:white}
+.secondary {border:1px solid var(--edge);background:var(--white)}
+.primary:hover {background:#0f5039}.secondary:hover {background:#ecf0df}
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+table {width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+table th,table td {padding:7px 4px;border-bottom:1px solid var(--edge);font-size:.9rem}
+table thead th {color:var(--muted);font-size:.78rem;font-weight:600}
+table tr>*:last-child {text-align:right}
+table tbody tr:last-child>* {border-bottom:0}
+tr.selected {background:#edf2da}
+.review h2,.summary h2 {margin-bottom:10px}
+details {margin-top:19px;border-top:1px solid var(--edge);padding-top:13px;color:var(--muted);font-size:.92rem}
+summary {width:fit-content;color:var(--ink);font-weight:600}
+details p {max-width:78ch;margin-top:9px}
+@media(max-width:670px){.desk{grid-template-columns:1fr}.dice{margin:20px 0}.face{width:56px}.mast-inner{min-height:58px}.intro{margin:14px 0}.board,.card{border-radius:13px}}
+@media(max-width:390px){.scoreboard{align-items:flex-start;gap:12px}table th,table td{font-size:.8rem}.totals{gap:10px}.totals>div+div{padding-left:10px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-inner"><div class="brand"><span class="mark" aria-hidden="true"></span>Dice Exchange</div><span class="seed" id="seed"></span></div></header>
+<main>
+  <noscript>Enable JavaScript in your browser to play this offline challenge.</noscript>
+  <div class="scoreboard">
+    <div><h1 tabindex="-1" id="title">Trading desk</h1><div class="progress" id="progress" aria-hidden="true"></div></div>
+    <div class="totals"><div><span class="small">Your score</span><strong class="num" id="score">0</strong></div><div><span class="small">±2 benchmark</span><strong class="num" id="benchmark">0</strong></div></div>
+  </div>
+  <p class="intro" id="intro">Post prices for the total of three dice. See how you fare against a trader who sometimes gets a peek.</p>
+  <div class="desk" id="desk">
+    <section class="board" aria-labelledby="board-title"><h2 id="board-title">Dice table</h2><div class="dice" id="dice"></div><div class="board-line"><span id="value-label">Public estimate</span><strong id="value"></strong></div></section>
+    <section class="card" aria-labelledby="quote-title"><h2 id="quote-title" tabindex="-1">Post a quote</h2><p class="hint" id="hint"></p><div id="quotes" class="quotes"></div><div id="result" hidden><p class="outcome" id="earned"></p><p class="explain" id="why"></p></div></section>
+  </div>
+  <section class="card review" aria-labelledby="review-title" id="review" hidden><h2 id="review-title">Other quotes on this roll</h2><table><thead><tr><th scope="col">Half-width</th><th scope="col">Buy / sell</th><th scope="col">Trader</th><th scope="col">Your points</th></tr></thead><tbody id="alternatives"></tbody></table><div class="actions"><button type="button" class="primary" id="next">Next round</button></div></section>
+  <section class="card summary" aria-labelledby="recap-title" id="recap" hidden><h2 id="recap-title">Session record</h2><table><thead><tr><th scope="col">Round</th><th scope="col">Half-width</th><th scope="col">Your points</th><th scope="col">±2 points</th></tr></thead><tbody id="history"></tbody></table><div class="actions"><button class="primary" id="again" type="button">Replay this seed</button><button class="secondary" id="change" type="button">Try another seed</button></div></section>
+  <details><summary>How to play</summary><p>You’re the market maker. The public estimate is the visible die plus 7, the average sum of the two hidden dice. A half-width of 2 means you’ll buy for 2 points below that estimate and sell for 2 points above it.</p><p>Each round has a 25% chance of an informed trader. They see the first hidden die. A casual trader adds a preference from −4 to +4 to the public estimate. Traders buy if their estimate is above your sell price, sell if it is below your buy price, and pass otherwise. A pass earns 0 points.</p><p>Scores are play points. The benchmark posts ±2 on the same deals. The file holds 12 eight-round challenges, calculated in Python with seeds 417–428. After a session you can replay its seed or move to the next one.</p></details>
+</main>
+<script type="application/json" id="deals">[{"seed":417,"rounds":[{"dice":[5,6,1],"fair":12,"total":12,"estimate":14.5,"informed":true,"offset":2,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":1},{"width":2,"bid":10,"ask":14,"action":"buy","points":2},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[3,6,1],"fair":10,"total":10,"estimate":13,"informed":false,"offset":3,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":1},{"width":2,"bid":8,"ask":12,"action":"buy","points":2},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[1,4,1],"fair":8,"total":6,"estimate":8.5,"informed":true,"offset":2,"quotes":[{"width":1,"bid":7,"ask":9,"action":"pass","points":0},{"width":2,"bid":6,"ask":10,"action":"pass","points":0},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[1,3,1],"fair":8,"total":5,"estimate":4,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":7,"ask":9,"action":"sell","points":-2},{"width":2,"bid":6,"ask":10,"action":"sell","points":-1},{"width":3,"bid":5,"ask":11,"action":"sell","points":0}]},{"dice":[3,4,1],"fair":10,"total":8,"estimate":6,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":-1},{"width":2,"bid":8,"ask":12,"action":"sell","points":0},{"width":3,"bid":7,"ask":13,"action":"sell","points":1}]},{"dice":[5,5,4],"fair":12,"total":14,"estimate":9,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":3},{"width":2,"bid":10,"ask":14,"action":"sell","points":4},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[5,4,3],"fair":12,"total":12,"estimate":10,"informed":false,"offset":-2,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":1},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[2,4,6],"fair":9,"total":12,"estimate":9,"informed":false,"offset":0,"quotes":[{"width":1,"bid":8,"ask":10,"action":"pass","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]}]},{"seed":418,"rounds":[{"dice":[3,3,1],"fair":10,"total":7,"estimate":10,"informed":false,"offset":0,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,5,2],"fair":13,"total":13,"estimate":9,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":12,"ask":14,"action":"sell","points":1},{"width":2,"bid":11,"ask":15,"action":"sell","points":2},{"width":3,"bid":10,"ask":16,"action":"sell","points":3}]},{"dice":[2,4,3],"fair":9,"total":9,"estimate":8,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":8,"ask":10,"action":"pass","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[3,6,3],"fair":10,"total":12,"estimate":14,"informed":false,"offset":4,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":-1},{"width":2,"bid":8,"ask":12,"action":"buy","points":0},{"width":3,"bid":7,"ask":13,"action":"buy","points":1}]},{"dice":[1,1,3],"fair":8,"total":5,"estimate":5.5,"informed":true,"offset":3,"quotes":[{"width":1,"bid":7,"ask":9,"action":"sell","points":-2},{"width":2,"bid":6,"ask":10,"action":"sell","points":-1},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[3,1,4],"fair":10,"total":8,"estimate":6,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":-1},{"width":2,"bid":8,"ask":12,"action":"sell","points":0},{"width":3,"bid":7,"ask":13,"action":"sell","points":1}]},{"dice":[3,2,1],"fair":10,"total":6,"estimate":8.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":-3},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,2,2],"fair":13,"total":10,"estimate":15,"informed":false,"offset":2,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":4},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]}]},{"seed":419,"rounds":[{"dice":[5,6,6],"fair":12,"total":17,"estimate":14.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":-4},{"width":2,"bid":10,"ask":14,"action":"buy","points":-3},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[3,6,5],"fair":10,"total":14,"estimate":12.5,"informed":true,"offset":-4,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":-3},{"width":2,"bid":8,"ask":12,"action":"buy","points":-2},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,5,2],"fair":13,"total":13,"estimate":14.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":1},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[1,1,3],"fair":8,"total":5,"estimate":5.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":7,"ask":9,"action":"sell","points":-2},{"width":2,"bid":6,"ask":10,"action":"sell","points":-1},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[5,4,4],"fair":12,"total":13,"estimate":12.5,"informed":true,"offset":1,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[2,1,2],"fair":9,"total":5,"estimate":6,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":8,"ask":10,"action":"sell","points":-3},{"width":2,"bid":7,"ask":11,"action":"sell","points":-2},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[4,6,4],"fair":11,"total":14,"estimate":7,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":4},{"width":2,"bid":9,"ask":13,"action":"sell","points":5},{"width":3,"bid":8,"ask":14,"action":"sell","points":6}]},{"dice":[1,1,5],"fair":8,"total":7,"estimate":9,"informed":false,"offset":1,"quotes":[{"width":1,"bid":7,"ask":9,"action":"pass","points":0},{"width":2,"bid":6,"ask":10,"action":"pass","points":0},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]}]},{"seed":420,"rounds":[{"dice":[1,6,3],"fair":8,"total":10,"estimate":5,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":7,"ask":9,"action":"sell","points":3},{"width":2,"bid":6,"ask":10,"action":"sell","points":4},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[6,6,6],"fair":13,"total":18,"estimate":15.5,"informed":true,"offset":4,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":-4},{"width":2,"bid":11,"ask":15,"action":"buy","points":-3},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[3,4,6],"fair":10,"total":13,"estimate":10.5,"informed":true,"offset":-2,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[5,3,4],"fair":12,"total":12,"estimate":13,"informed":false,"offset":1,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[3,2,6],"fair":10,"total":11,"estimate":8.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":2},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[4,2,4],"fair":11,"total":10,"estimate":10,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":10,"ask":12,"action":"pass","points":0},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[4,1,4],"fair":11,"total":9,"estimate":8,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":-1},{"width":2,"bid":9,"ask":13,"action":"sell","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[5,1,6],"fair":12,"total":12,"estimate":9.5,"informed":true,"offset":4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":1},{"width":2,"bid":10,"ask":14,"action":"sell","points":2},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]}]},{"seed":421,"rounds":[{"dice":[6,5,5],"fair":13,"total":16,"estimate":16,"informed":false,"offset":3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":-2},{"width":2,"bid":11,"ask":15,"action":"buy","points":-1},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[6,4,3],"fair":13,"total":13,"estimate":16,"informed":false,"offset":3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":1},{"width":2,"bid":11,"ask":15,"action":"buy","points":2},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[4,5,2],"fair":11,"total":11,"estimate":8,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":1},{"width":2,"bid":9,"ask":13,"action":"sell","points":2},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[3,6,1],"fair":10,"total":10,"estimate":13,"informed":false,"offset":3,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":1},{"width":2,"bid":8,"ask":12,"action":"buy","points":2},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,2,4],"fair":13,"total":12,"estimate":16,"informed":false,"offset":3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":2},{"width":2,"bid":11,"ask":15,"action":"buy","points":3},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[3,3,6],"fair":10,"total":12,"estimate":9.5,"informed":true,"offset":0,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[4,5,2],"fair":11,"total":11,"estimate":12.5,"informed":true,"offset":4,"quotes":[{"width":1,"bid":10,"ask":12,"action":"buy","points":1},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[2,1,5],"fair":9,"total":8,"estimate":9,"informed":false,"offset":0,"quotes":[{"width":1,"bid":8,"ask":10,"action":"pass","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]}]},{"seed":422,"rounds":[{"dice":[4,3,1],"fair":11,"total":8,"estimate":15,"informed":false,"offset":4,"quotes":[{"width":1,"bid":10,"ask":12,"action":"buy","points":4},{"width":2,"bid":9,"ask":13,"action":"buy","points":5},{"width":3,"bid":8,"ask":14,"action":"buy","points":6}]},{"dice":[5,1,5],"fair":12,"total":11,"estimate":9.5,"informed":true,"offset":-4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":0},{"width":2,"bid":10,"ask":14,"action":"sell","points":1},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[4,3,2],"fair":11,"total":9,"estimate":10.5,"informed":true,"offset":1,"quotes":[{"width":1,"bid":10,"ask":12,"action":"pass","points":0},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[5,5,4],"fair":12,"total":14,"estimate":11,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[2,2,4],"fair":9,"total":8,"estimate":9,"informed":false,"offset":0,"quotes":[{"width":1,"bid":8,"ask":10,"action":"pass","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[3,1,1],"fair":10,"total":5,"estimate":12,"informed":false,"offset":2,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":6},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[1,3,4],"fair":8,"total":8,"estimate":12,"informed":false,"offset":4,"quotes":[{"width":1,"bid":7,"ask":9,"action":"buy","points":1},{"width":2,"bid":6,"ask":10,"action":"buy","points":2},{"width":3,"bid":5,"ask":11,"action":"buy","points":3}]},{"dice":[5,3,1],"fair":12,"total":9,"estimate":15,"informed":false,"offset":3,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":4},{"width":2,"bid":10,"ask":14,"action":"buy","points":5},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]}]},{"seed":423,"rounds":[{"dice":[3,2,5],"fair":10,"total":10,"estimate":14,"informed":false,"offset":4,"quotes":[{"width":1,"bid":9,"ask":11,"action":"buy","points":1},{"width":2,"bid":8,"ask":12,"action":"buy","points":2},{"width":3,"bid":7,"ask":13,"action":"buy","points":3}]},{"dice":[4,2,3],"fair":11,"total":9,"estimate":14,"informed":false,"offset":3,"quotes":[{"width":1,"bid":10,"ask":12,"action":"buy","points":3},{"width":2,"bid":9,"ask":13,"action":"buy","points":4},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[6,6,3],"fair":13,"total":15,"estimate":10,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"sell","points":3},{"width":2,"bid":11,"ask":15,"action":"sell","points":4},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[5,5,6],"fair":12,"total":16,"estimate":9,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":5},{"width":2,"bid":10,"ask":14,"action":"sell","points":6},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[5,1,3],"fair":12,"total":9,"estimate":9,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":-2},{"width":2,"bid":10,"ask":14,"action":"sell","points":-1},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[4,1,5],"fair":11,"total":10,"estimate":8,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":0},{"width":2,"bid":9,"ask":13,"action":"sell","points":1},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[1,1,5],"fair":8,"total":7,"estimate":5.5,"informed":true,"offset":2,"quotes":[{"width":1,"bid":7,"ask":9,"action":"sell","points":0},{"width":2,"bid":6,"ask":10,"action":"sell","points":1},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[2,2,5],"fair":9,"total":9,"estimate":9,"informed":false,"offset":0,"quotes":[{"width":1,"bid":8,"ask":10,"action":"pass","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]}]},{"seed":424,"rounds":[{"dice":[5,4,6],"fair":12,"total":15,"estimate":8,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":4},{"width":2,"bid":10,"ask":14,"action":"sell","points":5},{"width":3,"bid":9,"ask":15,"action":"sell","points":6}]},{"dice":[6,6,4],"fair":13,"total":16,"estimate":15.5,"informed":true,"offset":-2,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":-2},{"width":2,"bid":11,"ask":15,"action":"buy","points":-1},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[1,2,6],"fair":8,"total":9,"estimate":12,"informed":false,"offset":4,"quotes":[{"width":1,"bid":7,"ask":9,"action":"buy","points":0},{"width":2,"bid":6,"ask":10,"action":"buy","points":1},{"width":3,"bid":5,"ask":11,"action":"buy","points":2}]},{"dice":[2,2,2],"fair":9,"total":6,"estimate":7.5,"informed":true,"offset":-1,"quotes":[{"width":1,"bid":8,"ask":10,"action":"sell","points":-2},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[6,4,3],"fair":13,"total":13,"estimate":13.5,"informed":true,"offset":3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"pass","points":0},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[4,6,6],"fair":11,"total":16,"estimate":10,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":10,"ask":12,"action":"pass","points":0},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[5,5,5],"fair":12,"total":15,"estimate":12,"informed":false,"offset":0,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[4,6,6],"fair":11,"total":16,"estimate":11,"informed":false,"offset":0,"quotes":[{"width":1,"bid":10,"ask":12,"action":"pass","points":0},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]}]},{"seed":425,"rounds":[{"dice":[4,1,2],"fair":11,"total":7,"estimate":15,"informed":false,"offset":4,"quotes":[{"width":1,"bid":10,"ask":12,"action":"buy","points":5},{"width":2,"bid":9,"ask":13,"action":"buy","points":6},{"width":3,"bid":8,"ask":14,"action":"buy","points":7}]},{"dice":[6,5,2],"fair":13,"total":13,"estimate":12,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":12,"ask":14,"action":"pass","points":0},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[5,6,3],"fair":12,"total":14,"estimate":16,"informed":false,"offset":4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":-1},{"width":2,"bid":10,"ask":14,"action":"buy","points":0},{"width":3,"bid":9,"ask":15,"action":"buy","points":1}]},{"dice":[5,1,2],"fair":12,"total":8,"estimate":15,"informed":false,"offset":3,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":5},{"width":2,"bid":10,"ask":14,"action":"buy","points":6},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[1,5,1],"fair":8,"total":7,"estimate":10,"informed":false,"offset":2,"quotes":[{"width":1,"bid":7,"ask":9,"action":"buy","points":2},{"width":2,"bid":6,"ask":10,"action":"pass","points":0},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[4,2,3],"fair":11,"total":9,"estimate":9,"informed":false,"offset":-2,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":-1},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[6,4,3],"fair":13,"total":13,"estimate":16,"informed":false,"offset":3,"quotes":[{"width":1,"bid":12,"ask":14,"action":"buy","points":1},{"width":2,"bid":11,"ask":15,"action":"buy","points":2},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[4,2,6],"fair":11,"total":12,"estimate":7,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":10,"ask":12,"action":"sell","points":2},{"width":2,"bid":9,"ask":13,"action":"sell","points":3},{"width":3,"bid":8,"ask":14,"action":"sell","points":4}]}]},{"seed":426,"rounds":[{"dice":[2,3,6],"fair":9,"total":11,"estimate":6,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":8,"ask":10,"action":"sell","points":3},{"width":2,"bid":7,"ask":11,"action":"sell","points":4},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[2,1,3],"fair":9,"total":6,"estimate":13,"informed":false,"offset":4,"quotes":[{"width":1,"bid":8,"ask":10,"action":"buy","points":4},{"width":2,"bid":7,"ask":11,"action":"buy","points":5},{"width":3,"bid":6,"ask":12,"action":"buy","points":6}]},{"dice":[5,3,1],"fair":12,"total":9,"estimate":14,"informed":false,"offset":2,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":4},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[6,3,3],"fair":13,"total":12,"estimate":14,"informed":false,"offset":1,"quotes":[{"width":1,"bid":12,"ask":14,"action":"pass","points":0},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[3,1,6],"fair":10,"total":10,"estimate":9,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[3,4,3],"fair":10,"total":10,"estimate":11,"informed":false,"offset":1,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,4,6],"fair":13,"total":16,"estimate":13.5,"informed":true,"offset":4,"quotes":[{"width":1,"bid":12,"ask":14,"action":"pass","points":0},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]},{"dice":[3,3,2],"fair":10,"total":8,"estimate":7,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":-1},{"width":2,"bid":8,"ask":12,"action":"sell","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]}]},{"seed":427,"rounds":[{"dice":[2,5,4],"fair":9,"total":11,"estimate":5,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":8,"ask":10,"action":"sell","points":3},{"width":2,"bid":7,"ask":11,"action":"sell","points":4},{"width":3,"bid":6,"ask":12,"action":"sell","points":5}]},{"dice":[2,3,1],"fair":9,"total":6,"estimate":5,"informed":false,"offset":-4,"quotes":[{"width":1,"bid":8,"ask":10,"action":"sell","points":-2},{"width":2,"bid":7,"ask":11,"action":"sell","points":-1},{"width":3,"bid":6,"ask":12,"action":"sell","points":0}]},{"dice":[5,6,6],"fair":12,"total":17,"estimate":13,"informed":false,"offset":1,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[4,6,3],"fair":11,"total":13,"estimate":12,"informed":false,"offset":1,"quotes":[{"width":1,"bid":10,"ask":12,"action":"pass","points":0},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[5,6,1],"fair":12,"total":12,"estimate":10,"informed":false,"offset":-2,"quotes":[{"width":1,"bid":11,"ask":13,"action":"sell","points":1},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[4,5,6],"fair":11,"total":15,"estimate":12.5,"informed":true,"offset":-2,"quotes":[{"width":1,"bid":10,"ask":12,"action":"buy","points":-3},{"width":2,"bid":9,"ask":13,"action":"pass","points":0},{"width":3,"bid":8,"ask":14,"action":"pass","points":0}]},{"dice":[3,3,5],"fair":10,"total":11,"estimate":7,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":2},{"width":2,"bid":8,"ask":12,"action":"sell","points":3},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[6,6,1],"fair":13,"total":13,"estimate":14,"informed":false,"offset":1,"quotes":[{"width":1,"bid":12,"ask":14,"action":"pass","points":0},{"width":2,"bid":11,"ask":15,"action":"pass","points":0},{"width":3,"bid":10,"ask":16,"action":"pass","points":0}]}]},{"seed":428,"rounds":[{"dice":[3,1,5],"fair":10,"total":9,"estimate":10,"informed":false,"offset":0,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[3,5,1],"fair":10,"total":9,"estimate":7,"informed":false,"offset":-3,"quotes":[{"width":1,"bid":9,"ask":11,"action":"sell","points":0},{"width":2,"bid":8,"ask":12,"action":"sell","points":1},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[5,4,5],"fair":12,"total":14,"estimate":12.5,"informed":true,"offset":-4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"pass","points":0},{"width":2,"bid":10,"ask":14,"action":"pass","points":0},{"width":3,"bid":9,"ask":15,"action":"pass","points":0}]},{"dice":[2,3,5],"fair":9,"total":10,"estimate":11,"informed":false,"offset":2,"quotes":[{"width":1,"bid":8,"ask":10,"action":"buy","points":0},{"width":2,"bid":7,"ask":11,"action":"pass","points":0},{"width":3,"bid":6,"ask":12,"action":"pass","points":0}]},{"dice":[3,6,5],"fair":10,"total":14,"estimate":9,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":9,"ask":11,"action":"pass","points":0},{"width":2,"bid":8,"ask":12,"action":"pass","points":0},{"width":3,"bid":7,"ask":13,"action":"pass","points":0}]},{"dice":[1,3,5],"fair":8,"total":9,"estimate":7,"informed":false,"offset":-1,"quotes":[{"width":1,"bid":7,"ask":9,"action":"pass","points":0},{"width":2,"bid":6,"ask":10,"action":"pass","points":0},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[1,6,6],"fair":8,"total":13,"estimate":11,"informed":false,"offset":3,"quotes":[{"width":1,"bid":7,"ask":9,"action":"buy","points":-4},{"width":2,"bid":6,"ask":10,"action":"buy","points":-3},{"width":3,"bid":5,"ask":11,"action":"pass","points":0}]},{"dice":[5,5,6],"fair":12,"total":16,"estimate":16,"informed":false,"offset":4,"quotes":[{"width":1,"bid":11,"ask":13,"action":"buy","points":-3},{"width":2,"bid":10,"ask":14,"action":"buy","points":-2},{"width":3,"bid":9,"ask":15,"action":"buy","points":-1}]}]}]</script>
+<script>
+"use strict";
+const challenges = JSON.parse(document.getElementById("deals").textContent);
+const get = (id) => document.getElementById(id);
+const signed = (n) => n > 0 ? "+" + n : String(n).replace("-", "−");
+const plural = (n) => Math.abs(n) === 1 ? " point" : " points";
+const actionNames = {buy: "Buys", sell: "Sells", pass: "Passes"};
+const headings = {buy: "Trader bought", sell: "Trader sold", pass: "Trader passed"};
+const spots = [[4], [0,8], [0,4,8], [0,2,6,8], [0,2,4,6,8], [0,2,3,5,6,8]];
+let challengeIndex = 0;
+let roundIndex = 0;
+let records = [];
+let posted = false;
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function die(name, number, isPublic) {
+  const cell = make("div", "die-cell");
+  const face = make("div", "face" + (number === null ? " hidden" : isPublic ? " public" : ""));
+  face.setAttribute("role", "img");
+  face.setAttribute("aria-label", name + (number === null ? " is hidden" : " shows " + number));
+  if (number === null) {
+    face.textContent = "?";
+  } else {
+    for (const index of spots[number - 1]) {
+      const pip = make("span", "pip");
+      pip.style.gridRow = String(Math.floor(index / 3) + 1);
+      pip.style.gridColumn = String(index % 3 + 1);
+      face.append(pip);
+    }
+  }
+  const label = make("span", "die-label", name);
+  label.setAttribute("aria-hidden", "true");
+  cell.append(face, label);
+  return cell;
+}
+
+function totals() {
+  return {
+    player: records.reduce((total, record) => total + record.quote.points, 0),
+    baseline: records.reduce((total, record) => total + record.benchmark, 0),
+  };
+}
+
+function renderScore() {
+  const sum = totals();
+  get("score").textContent = signed(sum.player);
+  get("benchmark").textContent = signed(sum.baseline);
+  get("progress").replaceChildren(...challenges[challengeIndex].rounds.map((_, i) =>
+    make("i", i < records.length ? "done" : i === roundIndex ? "current" : "")));
+}
+
+function renderDice(deal, reveal) {
+  get("dice").replaceChildren(die("Public die", deal.dice[0], true),
+    die("Hidden die 1", reveal ? deal.dice[1] : null, false),
+    die("Hidden die 2", reveal ? deal.dice[2] : null, false));
+  get("value-label").textContent = reveal ? "Final total" : "Public estimate";
+  get("value").textContent = reveal ? deal.dice.join(" + ") + " = " + deal.total : deal.dice[0] + " + 7 = " + deal.fair;
+}
+
+function showRound(moveFocus) {
+  const challenge = challenges[challengeIndex];
+  const deal = challenge.rounds[roundIndex];
+  posted = false;
+  get("seed").textContent = "Seed " + challenge.seed;
+  get("title").textContent = "Round " + (roundIndex + 1) + " of " + challenge.rounds.length;
+  get("intro").textContent = "Post prices for the total of three dice. Each trader has a 25% chance of seeing the first hidden die.";
+  get("desk").hidden = false;
+  get("recap").hidden = true;
+  get("review").hidden = true;
+  get("result").hidden = true;
+  get("quotes").hidden = false;
+  get("quote-title").textContent = "Post a quote";
+  get("hint").textContent = "Choose how far your buy and sell prices sit from the public estimate.";
+  get("quotes").replaceChildren();
+  deal.quotes.forEach((quote) => {
+    const btn = make("button", "quote");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Half-width " + quote.width + ". Buy at " + quote.bid + ", sell at " + quote.ask);
+    btn.append(make("span", "width", "±" + quote.width),
+      make("span", "prices", "Buy " + quote.bid + "  /  Sell " + quote.ask));
+    btn.addEventListener("click", () => post(quote));
+    get("quotes").append(btn);
+  });
+  renderDice(deal, false);
+  renderScore();
+  if (moveFocus) get("title").focus();
+}
+
+function row(cells, selected) {
+  const tr = make("tr", selected ? "selected" : "");
+  for (const [index, value] of cells.entries()) {
+    const cell = make(index === 0 ? "th" : "td", "", value);
+    if (index === 0) cell.scope = "row";
+    tr.append(cell);
+  }
+  return tr;
+}
+
+function explain(deal, quote) {
+  const type = deal.informed ?
+    "The informed trader saw the " + deal.dice[1] + " on hidden die 1. Their estimate was " + deal.estimate + ". " :
+    "The casual trader adjusted the public estimate by " + signed(deal.offset) + " points to " + deal.estimate + ". ";
+  if (quote.action === "buy") return type + "It exceeded your sell price of " + quote.ask +
+    ". You sold for " + quote.ask + " and the dice settled at " + deal.total + ".";
+  if (quote.action === "sell") return type + "It was below your buy price of " + quote.bid +
+    ". You bought for " + quote.bid + " and the dice settled at " + deal.total + ".";
+  return type + "It fell within your prices of " + quote.bid + " to " + quote.ask + ", including the endpoints.";
+}
+
+function post(quote) {
+  if (posted) return;
+  posted = true;
+  const deal = challenges[challengeIndex].rounds[roundIndex];
+  const benchmark = deal.quotes.find((q) => q.width === 2).points;
+  records.push({quote, benchmark});
+  renderDice(deal, true);
+  renderScore();
+  get("quotes").hidden = true;
+  get("result").hidden = false;
+  get("review").hidden = false;
+  get("quote-title").textContent = headings[quote.action];
+  get("hint").textContent = "Your quote was ±" + quote.width + " around " + deal.fair + ".";
+  get("earned").textContent = signed(quote.points) + plural(quote.points);
+  get("why").textContent = explain(deal, quote);
+  get("alternatives").replaceChildren(...deal.quotes.map((other) => row([
+    "±" + other.width + (other.width === quote.width ? " · Yours" : ""),
+    other.bid + " / " + other.ask, actionNames[other.action], signed(other.points),
+  ], other.width === quote.width)));
+  get("next").textContent = records.length === challenges[challengeIndex].rounds.length ? "See session results" : "Next round";
+  get("quote-title").focus();
+}
+
+function finish() {
+  get("desk").hidden = true;
+  get("review").hidden = true;
+  get("recap").hidden = false;
+  get("title").textContent = "Session results";
+  const sum = totals();
+  const margin = sum.player - sum.baseline;
+  get("intro").textContent = margin === 0 ? "You tied the ±2 benchmark on these eight deals." :
+    "You finished " + Math.abs(margin) + plural(margin) + (margin > 0 ? " ahead of" : " behind") + " the ±2 benchmark on these eight deals.";
+  get("history").replaceChildren(...records.map((record, i) =>
+    row([i + 1, "±" + record.quote.width, signed(record.quote.points), signed(record.benchmark)], false)));
+  get("title").focus();
+}
+
+function start(index) {
+  challengeIndex = index;
+  roundIndex = 0;
+  records = [];
+  showRound(true);
+}
+
+get("next").addEventListener("click", () => {
+  if (!posted) return;
+  if (roundIndex + 1 === challenges[challengeIndex].rounds.length) finish();
+  else { roundIndex++; showRound(true); }
+});
+get("again").addEventListener("click", () => start(challengeIndex));
+get("change").addEventListener("click", () => start((challengeIndex + 1) % challenges.length));
+showRound(false);
+</script>
+</body>
+</html>
