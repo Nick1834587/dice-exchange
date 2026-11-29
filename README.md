@@ -2,9 +2,9 @@
 
 A Python market-making game with two reproducible experiments about adverse selection. You quote the sum of three dice. The trader who accepts your price may have seen one of the hidden dice.
 
-**[Download the eight-round browser game](https://github.com/Nick1834587/dice-exchange/raw/refs/heads/main/docs/index.html)** · **[Read the research note](reports/findings.md)** · **[Run the notebook in Colab](https://colab.research.google.com/github/Nick1834587/dice-exchange/blob/main/experiment.ipynb)**
+**[Play eight rounds in your browser](https://nick1834587.github.io/dice-exchange/)** · **[Read the research note](reports/findings.md)** · **[Run the notebook in Colab](https://colab.research.google.com/github/Nick1834587/dice-exchange/blob/main/experiment.ipynb)**
 
-The browser game is one HTML file. Open the download in a browser, pick a quote, then see what each alternative would have earned on the same dice. The Python desktop edition adds custom prices, a strategy lab and an exportable trade journal.
+Pick a quote, then see what each alternative would have earned on the same dice. You can also save the game to play offline. The Python desktop edition adds custom prices, a strategy lab and an exportable trade journal. [Download the offline game](https://github.com/Nick1834587/dice-exchange/raw/refs/heads/main/docs/index.html)
 
 ## The first trade
 
@@ -36,6 +36,8 @@ The first study asks how far from the public estimate to quote as the chance of 
 The [worked notebook](experiment.ipynb) lets you change the trader mix, seed and reset interval. The [research note](reports/findings.md) includes the derivation, intervals, experimental controls and model limits. The [reference CSVs](results/) contain the values behind the figures.
 
 To rebuild the offline browser game after editing the engine, run `python demo/build_preview.py`. To regenerate the two research figures, install Matplotlib and run `python reports/plot_studies.py`.
+
+GitHub Pages serves the contents of `docs/` from the `gh-pages` branch. To publish an updated game, commit the rebuilt HTML on `main` and run `git subtree push --prefix docs origin gh-pages`.
 
 ## Project credits
 

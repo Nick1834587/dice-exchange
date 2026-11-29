@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Dice Exchange · Trading desk</title>
+<meta name="description" content="Make a two-sided market on three dice, reveal the hidden information, and compare your quotes with a benchmark across eight rounds.">
 <style>
 :root {--paper:#f6f3eb;--white:#fffefa;--ink:#193b32;--green:#146548;--muted:#50665c;--edge:#ced4c7;--sans:"Inter","Segoe UI",Arial,sans-serif;--serif:"Georgia","Times New Roman",serif;--mono:"Consolas",monospace}
 * {box-sizing:border-box}
@@ -72,6 +73,9 @@ tr.selected {background:#edf2da}
 details {margin-top:19px;border-top:1px solid var(--edge);padding-top:13px;color:var(--muted);font-size:.92rem}
 summary {width:fit-content;color:var(--ink);font-weight:600}
 details p {max-width:78ch;margin-top:9px}
+.project-links {display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:.9rem}
+.project-links a {color:var(--green);text-underline-offset:3px}
+.project-links a:focus-visible {outline:3px solid #bd6511;outline-offset:3px}
 @media(max-width:670px){.desk{grid-template-columns:1fr}.dice{margin:20px 0}.face{width:56px}.mast-inner{min-height:58px}.intro{margin:14px 0}.board,.card{border-radius:13px}}
 @media(max-width:390px){.scoreboard{align-items:flex-start;gap:12px}table th,table td{font-size:.8rem}.totals{gap:10px}.totals>div+div{padding-left:10px}}
 </style>
@@ -92,6 +96,7 @@ details p {max-width:78ch;margin-top:9px}
   <section class="card review" aria-labelledby="review-title" id="review" hidden><h2 id="review-title">Other quotes on this roll</h2><table><thead><tr><th scope="col">Half-width</th><th scope="col">Buy / sell</th><th scope="col">Trader</th><th scope="col">Your points</th></tr></thead><tbody id="alternatives"></tbody></table><div class="actions"><button type="button" class="primary" id="next">Next round</button></div></section>
   <section class="card summary" aria-labelledby="recap-title" id="recap" hidden><h2 id="recap-title">Session record</h2><table><thead><tr><th scope="col">Round</th><th scope="col">Half-width</th><th scope="col">Your points</th><th scope="col">±2 points</th></tr></thead><tbody id="history"></tbody></table><div class="actions"><button class="primary" id="again" type="button">Replay this seed</button><button class="secondary" id="change" type="button">Try another seed</button></div></section>
   <details><summary>How to play</summary><p>You’re the market maker. The public estimate is the visible die plus 7, the average sum of the two hidden dice. A half-width of 2 means you’ll buy for 2 points below that estimate and sell for 2 points above it.</p><p>Each round has a 25% chance of an informed trader. They see the first hidden die. A casual trader adds a preference from −4 to +4 to the public estimate. Traders buy if their estimate is above your sell price, sell if it is below your buy price, and pass otherwise. A pass earns 0 points.</p><p>Scores are play points. The benchmark posts ±2 on the same deals. The file holds 12 eight-round challenges, calculated in Python with seeds 417–428. After a session you can replay its seed or move to the next one.</p></details>
+  <nav class="project-links" aria-label="Project resources"><a href="https://github.com/Nick1834587/dice-exchange/blob/main/reports/findings.md">Read the research</a><a href="https://github.com/Nick1834587/dice-exchange">Python source on GitHub</a></nav>
 </main>
 <script type="application/json" id="deals">__PYTHON_CHALLENGES__</script>
 <script>
